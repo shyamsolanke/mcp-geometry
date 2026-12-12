@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP Geometry</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h1>MCP Geometry</h1>
+        <p>Draw on a grid with language models and MCP tools.</p>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="panel controls" aria-labelledby="prompt-heading">
+        <h2 id="prompt-heading">Drawing prompt</h2>
+        <form id="draw-form">
+          <label for="prompt" class="visually-hidden">Describe a drawing</label>
+          <textarea id="prompt" maxlength="2000" rows="5" required>Draw a house with a triangular roof and a door.</textarea>
+
+          <label for="provider">Model provider</label>
+          <select id="provider">
+            <option value="google">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+          </select>
+
+          <details>
+            <summary>Model settings</summary>
+            <label for="model">Model ID</label>
+            <input id="model" maxlength="200" placeholder="Use provider default" autocomplete="off">
+          </details>
+
+          <div class="actions">
+            <button id="draw" class="primary" type="submit">Draw</button>
+            <button id="example" type="button">Try example</button>
+          </div>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel canvas-panel" aria-labelledby="canvas-heading">
+        <div class="section-heading">
+          <h2 id="canvas-heading">Canvas</h2>
+          <span class="metadata">20 × 20 grid</span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="grid" width="800" height="800" role="img" aria-label="Empty 20 by 20 grid"></canvas>
+          <p id="empty-canvas">Your drawing will appear here</p>
+        </div>
+        <p id="drawing-source" class="metadata drawing-source" hidden></p>
+      </section>
+
+      <section class="panel calls-panel" aria-labelledby="calls-heading">
+        <div class="section-heading">
+          <h2 id="calls-heading">Tool calls</h2>
+          <span id="call-count" class="metadata" hidden></span>
+        </div>
+        <p id="empty-calls">Tool names and coordinates will appear after you draw.</p>
+        <ol id="calls"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
