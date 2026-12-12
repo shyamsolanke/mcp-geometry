@@ -25,12 +25,13 @@ If port 8765 is busy, run `python server.py --port 8766` and open the address pr
 
 ## How it works
 
-![Architecture animation showing how a prompt travels from the browser to the Python backend, language model, and MCP drawing tools](docs/mcp-geometry-flow.gif)
+![Architecture animation showing the MCP server drawing on its canvas and returning the finished PNG to the browser through the Python backend](docs/mcp-geometry-flow.gif)
 
 1. `server.py` starts a Python web server on `127.0.0.1`. `do_GET` serves the HTML, CSS, and JavaScript to the browser.
 2. `static/app.js` sends the form values as JSON to `POST /api/draw`. `do_POST` in `server.py` reads those values and calls `draw`.
 3. `drawing.py` opens a local MCP connection to `mcp_server.py` and discovers `draw_rectangle` and `draw_triangle`. It gives their names and argument schemas to the model using `llm_client.py`. The model returns a JSON list of requested calls in one response.
-4. `drawing.py` sends each requested call to the MCP server. The MCP tools validate the coordinates and return shape data. The browser receives the shapes and call history as JSON and renders them side by side.
+4. `drawing.py` sends each requested call to the MCP server. Each tool validates its coordinates and paints the shape onto the server's in-memory canvas. The web app starts a fresh MCP process and canvas for each drawing request.
+5. `drawing.py` calls `show_drawing` on the MCP server to get the finished PNG. The web server passes the PNG and call history to the browser for display.
 
 ## What comes next
 

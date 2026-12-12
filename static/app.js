@@ -5,58 +5,12 @@ const modelField = document.querySelector("#model");
 const drawButton = document.querySelector("#draw");
 const exampleButton = document.querySelector("#example");
 const status = document.querySelector("#status");
-const canvas = document.querySelector("#grid");
-const context = canvas.getContext("2d");
+const drawingImage = document.querySelector("#grid");
 const emptyCanvas = document.querySelector("#empty-canvas");
 const callList = document.querySelector("#calls");
 const emptyCalls = document.querySelector("#empty-calls");
 const callCount = document.querySelector("#call-count");
 const drawingSource = document.querySelector("#drawing-source");
-
-const gridSize = 20;
-const scale = canvas.width / gridSize;
-const colors = {
-  blue: "#8994eb",
-  teal: "#5db8a6",
-  yellow: "#efc460",
-  coral: "#ed8d79",
-  ink: "#262c4f",
-  white: "#ffffff",
-};
-
-function renderGrid(shapes) {
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.strokeStyle = "#e3e6f0";
-  context.lineWidth = 1;
-  context.beginPath();
-  for (let cell = 1; cell < gridSize; cell++) {
-    const offset = cell * scale + 0.5;
-    context.moveTo(offset, 0);
-    context.lineTo(offset, canvas.height);
-    context.moveTo(0, offset);
-    context.lineTo(canvas.width, offset);
-  }
-  context.stroke();
-
-  for (const shape of shapes) {
-    context.fillStyle = colors[shape.color];
-    context.strokeStyle = "#333a58";
-    context.lineWidth = 2;
-    context.beginPath();
-    if (shape.type === "rectangle") {
-      context.rect(shape.x * scale, shape.y * scale, shape.width * scale, shape.height * scale);
-    } else if (shape.type === "triangle") {
-      const [first, second, third] = shape.points;
-      context.moveTo(first[0] * scale, first[1] * scale);
-      context.lineTo(second[0] * scale, second[1] * scale);
-      context.lineTo(third[0] * scale, third[1] * scale);
-      context.closePath();
-    }
-    context.fill();
-    context.stroke();
-  }
-  canvas.setAttribute("aria-label", `20 by 20 grid. ${shapes.length} shapes drawn.`);
-}
 
 function renderCalls(calls) {
   callList.replaceChildren();
@@ -111,10 +65,12 @@ async function requestDrawing(useExample) {
     if (!response.ok) throw new Error(result.error || "The drawing request failed.");
 
     if (useExample) promptField.value = result.prompt;
-    renderGrid(result.shapes);
     renderCalls(result.calls);
     const shapeCount = result.shapes.length;
     const errorCount = result.calls.length - shapeCount;
+    drawingImage.src = result.image;
+    drawingImage.alt = `20 by 20 grid. ${shapeCount} ${shapeCount === 1 ? "shape" : "shapes"} drawn.`;
+    drawingImage.hidden = false;
     emptyCanvas.hidden = shapeCount > 0;
     emptyCanvas.textContent = "No shapes to display";
     emptyCalls.textContent = "No drawing tools were called.";
@@ -137,4 +93,3 @@ form.addEventListener("submit", (event) => {
 });
 exampleButton.addEventListener("click", () => requestDrawing(true));
 providerField.addEventListener("change", () => { modelField.value = ""; });
-renderGrid([]);

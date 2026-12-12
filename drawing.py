@@ -8,10 +8,12 @@ from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp.types import ImageContent
 
 from llm_client import ask_llm
 
 MAX_CALLS = 24
+SHOW_DRAWING_TOOL = "show_drawing"
 EXAMPLE_PROMPT = "Draw a house with a triangular roof and a door."
 EXAMPLE_CALLS = [
     {"name": "draw_rectangle", "arguments": {"x": 5, "y": 9, "width": 10, "height": 8, "color": "blue"}},
@@ -59,7 +61,7 @@ async def draw(provider: str, prompt: str, model: str = "") -> dict:
     async with stdio_client(server) as (read, write):
         async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=10)) as session:
             await session.initialize()
-            tools = (await session.list_tools()).tools
+            tools = [tool for tool in (await session.list_tools()).tools if tool.name != SHOW_DRAWING_TOOL]
             tool_names = {tool.name for tool in tools}
 
             if provider == "example":
@@ -99,4 +101,14 @@ async def draw(provider: str, prompt: str, model: str = "") -> dict:
                         shapes.append(result.structuredContent)
                 history.append(entry)
 
-    return {"shapes": shapes, "calls": history}
+            result = await session.call_tool(SHOW_DRAWING_TOOL)
+            if not result.isError:
+                for content in result.content:
+                    if isinstance(content, ImageContent) and content.mimeType == "image/png":
+                        return {
+                            "shapes": shapes,
+                            "calls": history,
+                            "image": f"data:image/png;base64,{content.data}",
+                        }
+
+    return {"error": "The MCP server could not return the drawing image."}

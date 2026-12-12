@@ -2,25 +2,30 @@
 
 from typing import Annotated, Literal
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import FastMCP, Image
 from pydantic import Field
 
-GRID_SIZE = 20
+from rendering import GRID_SIZE, DrawingCanvas
+
 Coordinate = Annotated[int, Field(strict=True, ge=0, le=GRID_SIZE)]
 Length = Annotated[int, Field(strict=True, ge=1, le=GRID_SIZE)]
 Color = Literal["blue", "teal", "yellow", "coral", "ink", "white"]
 
 mcp = FastMCP("MCP Geometry")
+# The web app starts a separate MCP process for each drawing request.
+canvas = DrawingCanvas()
 
 
 @mcp.tool(structured_output=True)
 def draw_rectangle(
     x: Coordinate, y: Coordinate, width: Length, height: Length, color: Color
 ) -> dict[str, int | str]:
-    """Return a filled rectangle. (x, y) is its top-left corner on the grid."""
-    if x + width > GRID_SIZE or y + height > GRID_SIZE:
+    """Draw a filled rectangle. (x, y) is its top-left corner on the grid."""
+    right, bottom = x + width, y + height
+    if right > GRID_SIZE or bottom > GRID_SIZE:
         raise ValueError("The rectangle must fit inside the 20 × 20 grid.")
 
+    canvas.draw_polygon([(x, y), (right, y), (right, bottom), (x, bottom)], color)
     return {"type": "rectangle", "x": x, "y": y, "width": width, "height": height, "color": color}
 
 
@@ -31,11 +36,19 @@ def draw_triangle(
     x3: Coordinate, y3: Coordinate,
     color: Color,
 ) -> dict[str, str | list[list[int]]]:
-    """Return a filled triangle given three grid vertices (x1, y1), (x2, y2), (x3, y3)."""
+    """Draw a filled triangle given three grid vertices (x1, y1), (x2, y2), (x3, y3)."""
     if (x2 - x1) * (y3 - y1) == (x3 - x1) * (y2 - y1):
         raise ValueError("The triangle's vertices must form a triangle with nonzero area.")
 
-    return {"type": "triangle", "points": [[x1, y1], [x2, y2], [x3, y3]], "color": color}
+    points = [(x1, y1), (x2, y2), (x3, y3)]
+    canvas.draw_polygon(points, color)
+    return {"type": "triangle", "points": [list(point) for point in points], "color": color}
+
+
+@mcp.tool(structured_output=False)
+def show_drawing() -> Image:
+    """Return a PNG of the current canvas, including all shapes drawn in this session."""
+    return Image(data=canvas.to_png(), format="png")
 
 
 if __name__ == "__main__":

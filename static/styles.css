@@ -96,8 +96,19 @@ button:disabled { opacity: .65; cursor: wait; }
 .status:not(:empty) { margin-top: 12px; }
 .status.error, .call-error { color: var(--error); }
 
-.canvas-frame { position: relative; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-canvas { display: block; width: 100%; height: auto; background: #fafbff; }
+.canvas-frame {
+  position: relative;
+  aspect-ratio: 1;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fafbff;
+  background-image: linear-gradient(to right, #e3e6f0 1px, transparent 1px),
+                    linear-gradient(to bottom, #e3e6f0 1px, transparent 1px);
+  background-size: 5% 5%;
+}
+#grid:not([hidden]) { display: block; width: 100%; height: auto; }
 #empty-canvas {
   position: absolute;
   inset: 50% auto auto 50%;
